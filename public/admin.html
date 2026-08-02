@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orderly Network Korea Admin</title>
+    <style>
+      :root { --bg:#06111f; --panel:#0e1824; --line:rgba(205,221,238,.15); --text:#eef5ff; --muted:#96a8c6; --accent:#7ae1ff; --accent2:#8dffbf; }
+      * { box-sizing:border-box; }
+      body { margin:0; font-family:"Segoe UI", Pretendard, system-ui, sans-serif; color:var(--text); background:linear-gradient(180deg,#05101b,#09192c); }
+      .shell { max-width:1280px; margin:0 auto; padding:24px; }
+      .topbar, .section-head, .controls { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .panel, .card { background:rgba(14,24,36,.9); border:1px solid var(--line); border-radius:8px; box-shadow:0 18px 60px rgba(0,0,0,.22); }
+      .panel { padding:18px; margin-top:16px; }
+      .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      .list { display:grid; gap:10px; }
+      .card { padding:14px; }
+      .muted { color:var(--muted); line-height:1.6; }
+      .status { display:inline-flex; border:1px solid rgba(141,255,191,.24); color:var(--accent2); border-radius:999px; padding:6px 9px; font-size:12px; font-weight:800; }
+      input, textarea, select { width:100%; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.06); color:var(--text); padding:11px; }
+      textarea { min-height:96px; resize:vertical; }
+      label { color:var(--muted); font-size:12px; font-weight:800; }
+      .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .full { grid-column:1/-1; }
+      .btn { border:0; border-radius:8px; padding:11px 14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04101b; font-weight:900; cursor:pointer; }
+      table { width:100%; border-collapse:collapse; }
+      th, td { padding:12px 10px; border-bottom:1px solid var(--line); text-align:left; }
+      th { color:var(--muted); font-size:12px; }
+      @media (max-width:900px){ .grid,.form-grid{grid-template-columns:1fr;} .topbar{align-items:flex-start;flex-direction:column;} }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div><h1>Orderly Network Korea Admin</h1><p class="muted">Hidden owner page for partner DEX campaigns and Korea event operations.</p></div>
+        <span class="status">/owneradmin</span>
+      </header>
+      <section class="grid">
+        <div class="panel"><div class="section-head"><h2>Partner DEX Campaigns</h2><span class="status">Editable</span></div><div class="list" id="campaignList"></div></div>
+        <div class="panel"><h2>Edit Campaign</h2><form id="campaignForm" class="form-grid"><div class="full"><label>Campaign</label><select id="campaignPick"></select></div><div><label>Title</label><input id="campaignTitle" /></div><div><label>Status</label><select id="campaignStatus"><option>Live</option><option>Review</option><option>Paused</option></select></div><div class="full"><label>Description</label><textarea id="campaignDescription"></textarea></div><div class="full"><button class="btn" type="submit">Save Campaign</button></div></form></div>
+      </section>
+      <section class="panel"><div class="section-head"><h2>Korea Event Submissions</h2><span class="status">Review Queue</span></div><table><thead><tr><th>User</th><th>Event</th><th>Status</th><th>Score</th></tr></thead><tbody id="submissionRows"></tbody></table></section>
+    </main>
+    <script>
+      const campaigns = [{title:'WOOFi Pro Trading Sprint',status:'Live',description:'Orderly-powered partner DEX campaign card.'},{title:'LogX Builder Campaign',status:'Live',description:'Builder onboarding and content mission.'},{title:'IBX Volume Challenge',status:'Review',description:'Volume-oriented partner campaign.'}];
+      const submissions = [{user:'@orderly_korea',event:'SNS long-form review',status:'Pending',score:'-'},{user:'@builder_kr',event:'Builder onboarding content',status:'Reviewed',score:'82'}];
+      const $=(id)=>document.getElementById(id);
+      function render(){ $('campaignList').innerHTML=campaigns.map((c,i)=>`<div class="card"><strong>${c.title}</strong><p class="muted">${c.description}</p><span class="status">${c.status}</span></div>`).join(''); $('campaignPick').innerHTML=campaigns.map((c,i)=>`<option value="${i}">${c.title}</option>`).join(''); $('submissionRows').innerHTML=submissions.map(s=>`<tr><td>${s.user}</td><td>${s.event}</td><td>${s.status}</td><td>${s.score}</td></tr>`).join(''); fill(0); }
+      function fill(i){ const c=campaigns[i]; $('campaignTitle').value=c.title; $('campaignStatus').value=c.status; $('campaignDescription').value=c.description; }
+      $('campaignPick').addEventListener('change',e=>fill(e.target.value)); $('campaignForm').addEventListener('submit',e=>{e.preventDefault(); const i=$('campaignPick').value; campaigns[i].title=$('campaignTitle').value; campaigns[i].status=$('campaignStatus').value; campaigns[i].description=$('campaignDescription').value; render(); alert('Saved locally in this prototype.');}); render();
+    </script>
+  </body>
+</html>
