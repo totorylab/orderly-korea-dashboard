@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orderly Network Korea Dashboard</title>
+    <style>
+      :root {
+        --bg: #071018;
+        --panel: #0e1824;
+        --line: rgba(205, 221, 238, 0.15);
+        --text: #f4f8fb;
+        --muted: #9aabba;
+        --accent: #5ee2b8;
+        --accent-2: #70c7ff;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        font-family: "Segoe UI", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          linear-gradient(140deg, rgba(94, 226, 184, 0.12), transparent 34%),
+          linear-gradient(210deg, rgba(112, 199, 255, 0.12), transparent 38%),
+          var(--bg);
+      }
+      a { color: inherit; text-decoration: none; }
+      button, input, textarea, select { font: inherit; }
+      .shell { max-width: 1380px; margin: 0 auto; padding: 22px; }
+
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0 24px; }
+      .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+      .logo-box { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #f7fbff; color: #071018; font-weight: 950; overflow: hidden; }
+      .logo-box img { width: 30px; height: 30px; object-fit: contain; }
+      .brand-title strong { display: block; font-size: 22px; line-height: 1.15; }
+      .brand-title span { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+      .nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+      .nav a { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--text); border-radius: 8px; padding: 10px 13px; font-size: 13px; font-weight: 800; }
+      .nav a.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #071018; border-color: transparent; }
+
+      .page { display: none; }
+      .page.active { display: block; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 12px 0 14px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: clamp(34px, 5vw, 62px); line-height: 0.98; max-width: 820px; margin-bottom: 12px; }
+      h2 { font-size: clamp(22px, 3vw, 34px); margin-bottom: 6px; }
+      .muted { color: var(--muted); line-height: 1.65; }
+      .status { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(94, 226, 184, 0.24); border-radius: 999px; padding: 7px 10px; color: var(--accent); font-size: 12px; font-weight: 900; white-space: nowrap; }
+
+      .campaign-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 24px; }
+      .campaign-card, .community-card, .form-panel, .table-panel { border: 1px solid var(--line); border-radius: 8px; background: rgba(14, 24, 36, 0.88); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22); }
+      .campaign-card { min-height: 238px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+      .campaign-card h3 { font-size: 21px; margin: 14px 0 8px; }
+      .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+      .chip { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; color: var(--muted); font-size: 12px; font-weight: 800; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; padding: 11px 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #071018; font-weight: 950; }
+
+      .table-panel { padding: 18px; overflow: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 860px; }
+      th, td { padding: 13px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+      th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+      .token-cell { display: flex; align-items: center; gap: 10px; }
+      .ticker-badge { min-width: 58px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding: 7px 9px; background: rgba(94, 226, 184, 0.12); border: 1px solid rgba(94, 226, 184, 0.26); color: var(--accent); font-size: 12px; font-weight: 950; }
+      .token-name { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+      .community-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+      .community-card { padding: 15px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; }
+      .community-top { display: flex; align-items: center; gap: 10px; }
+      .sns-logo { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); color: #fff; font-size: 13px; font-weight: 950; }
+      .sns-logo.discord { background: #5865f2; border-color: rgba(88, 101, 242, 0.9); }
+      .sns-logo.x { background: #050505; border-color: rgba(255, 255, 255, 0.2); }
+      .sns-logo.telegram { background: #26a5e4; border-color: rgba(38, 165, 228, 0.9); }
+      .community-card strong { font-size: 15px; }
+      .community-card span { color: var(--muted); font-size: 12px; }
+
+      .event-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; margin-top: 18px; }
+      .form-panel { padding: 18px; }
+      .criteria-list { display: grid; gap: 10px; margin-top: 16px; }
+      .criteria-list div { border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, 0.04); padding: 13px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .field { display: grid; gap: 7px; }
+      .full { grid-column: 1 / -1; }
+      label { color: var(--muted); font-size: 12px; font-weight: 850; }
+      input, textarea, select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--text); padding: 12px; outline: none; }
+      textarea { min-height: 112px; resize: vertical; }
+      .footer-note { color: var(--muted); font-size: 12px; margin: 24px 0 8px; }
+
+      @media (max-width: 980px) { .topbar { align-items: flex-start; flex-direction: column; } .nav { justify-content: flex-start; } .campaign-grid, .community-bar, .event-layout, .form-grid { grid-template-columns: 1fr; } table { min-width: 760px; } }
+      @media (max-width: 620px) { .shell { padding: 14px; } .brand-title strong { font-size: 18px; } .brand-title span { font-size: 12px; } .logo-box { width: 40px; height: 40px; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#dashboard" aria-label="Orderly Network Korea Dashboard">
+          <div class="logo-box"><img src="https://orderly.network/favicon.ico" alt="Orderly Network logo" onerror="this.remove(); this.parentElement.textContent='O';" /></div>
+          <div class="brand-title"><strong>Orderly Network Korea Dashboard</strong><span>Partner DEX campaigns, live spreads, Korea event submissions</span></div>
+        </a>
+        <nav class="nav" aria-label="Main navigation"><a class="active" href="#dashboard" data-route="dashboard">Dashboard</a><a href="#korea-events" data-route="korea-events">Orderly Korea Events</a></nav>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="section-head"><div><h1>Partner DEX Live Campaigns</h1><p class="muted">A focused list of active campaigns from Orderly-powered partner DEXs.</p></div><span class="status">LIVE CAMPAIGNS</span></div>
+        <section class="campaign-grid" id="campaignGrid"></section>
+        <section class="table-panel" aria-label="Major exchange price spread table"><div class="section-head" style="margin-top:0;"><div><h2>Major Exchange Price Spread</h2><p class="muted">Compare BTC, ETH, SOL, ORDER, SKHY, and Samsung Electronics tokenized stock spreads.</p></div><span class="status">REAL-TIME READY</span></div><table id="spreadTable"></table></section>
+        <section class="community-bar" aria-label="Community links">
+          <a class="community-card" href="https://discord.com/invite/orderlynetwork" target="_blank" rel="noreferrer"><div class="community-top"><span class="sns-logo discord" aria-label="Discord logo">D</span><strong>Discord</strong></div><span>Global community</span></a>
+          <a class="community-card" href="https://x.com/OrderlyNetwork" target="_blank" rel="noreferrer"><div class="community-top"><span class="sns-logo x" aria-label="X logo">X</span><strong>Official X</strong></div><span>@OrderlyNetwork</span></a>
+          <a class="community-card" href="https://x.com/orderly_korea" target="_blank" rel="noreferrer"><div class="community-top"><span class="sns-logo x" aria-label="Orderly Korea X logo">X</span><strong>Orderly Korea X</strong></div><span>@orderly_korea</span></a>
+          <a class="community-card" href="#" target="_blank" rel="noreferrer"><div class="community-top"><span class="sns-logo telegram" aria-label="Telegram channel logo">TG</span><strong>Telegram Channel</strong></div><span>Announcements</span></a>
+          <a class="community-card" href="#" target="_blank" rel="noreferrer"><div class="community-top"><span class="sns-logo telegram" aria-label="Telegram group logo">TG</span><strong>Telegram Group</strong></div><span>Community chat</span></a>
+        </section>
+      </section>
+
+      <section id="korea-events" class="page">
+        <div class="section-head"><div><h1>Orderly Korea Events</h1><p class="muted">Users submit SNS participation links and context from this dedicated page.</p></div><span class="status">SUBMISSION</span></div>
+        <div class="event-layout"><section class="form-panel"><h2>Submit Participation</h2><form id="submissionForm" class="form-grid"><div class="field"><label for="eventSelect">Event</label><select id="eventSelect"></select></div><div class="field"><label for="telegramId">Telegram ID</label><input id="telegramId" placeholder="@username" /></div><div class="field"><label for="xHandle">X Handle</label><input id="xHandle" placeholder="@handle" /></div><div class="field"><label for="contentUrl">SNS Post URL</label><input id="contentUrl" placeholder="https://x.com/..." /></div><div class="field full"><label for="submissionNote">Submission Note</label><textarea id="submissionNote" placeholder="Add context, effort, views, interactions, or follow-up discussions."></textarea></div><label class="field full" style="display:flex;align-items:center;gap:8px;color:var(--muted);"><input id="consent" type="checkbox" style="width:auto;" />I agree that this submission can be reviewed for event operation.</label><div class="field full"><button class="btn" type="submit">Submit</button></div></form></section><section class="form-panel"><h2>Review Criteria</h2><div class="criteria-list"><div><strong>Content effort</strong><br /><span class="muted">Length, structure, screenshots, charts, and real usage experience.</span></div><div><strong>SNS performance</strong><br /><span class="muted">Views, likes, comments, reposts, bookmarks, and meaningful replies.</span></div><div><strong>Orderly understanding</strong><br /><span class="muted">Clear explanation of Orderly liquidity, partner DEXs, and perps DEX value.</span></div><div><strong>Community contribution</strong><br /><span class="muted">Helpful Korean guidance, Q&A, discussion, and onboarding value.</span></div><div><strong>Originality</strong><br /><span class="muted">Personal angle, comparison, usage notes, and builder-focused suggestions.</span></div></div></section></div>
+      </section>
+      <div class="footer-note">Owner admin remains hidden from navigation and is accessible only at /owneradmin.</div>
+    </main>
+    <script>
+      const campaigns = [{ dex: "WOOFi Pro", title: "Perps Trading Sprint", reward: "$ORDER rewards", period: "Live", tag: "Trading", url: "https://pro.woofi.com/" }, { dex: "LogX", title: "Orderly Builder Campaign", reward: "Points + role", period: "Live", tag: "Builder", url: "https://app.logx.network/" }, { dex: "IBX", title: "Volume Challenge", reward: "Campaign pool", period: "Live", tag: "Volume", url: "https://app.ibx.trade/" }];
+      const spreads = [{ ticker: "BTC", name: "Bitcoin", orderly: "142,312.0", hyperliquid: "142,245.6", aster: "142,356.8", binance: "142,298.4", gap: "111.2", pct: "0.078%" }, { ticker: "ETH", name: "Ethereum", orderly: "2,645.82", hyperliquid: "2,644.71", aster: "2,647.35", binance: "2,646.16", gap: "2.64", pct: "0.100%" }, { ticker: "SOL", name: "Solana", orderly: "167.38", hyperliquid: "167.01", aster: "167.62", binance: "167.25", gap: "0.61", pct: "0.365%" }, { ticker: "ORDER", name: "Orderly Network", orderly: "0.3569", hyperliquid: "0.3558", aster: "0.3584", binance: "0.3571", gap: "0.0026", pct: "0.730%" }, { ticker: "SKHY", name: "SK Hynix tokenized stock", orderly: "0.08673", hyperliquid: "0.08641", aster: "0.08692", binance: "0.08668", gap: "0.00051", pct: "0.591%" }, { ticker: "SMSN", name: "Samsung Electronics tokenized stock", orderly: "58.21", hyperliquid: "58.07", aster: "58.33", binance: "58.18", gap: "0.26", pct: "0.447%" }];
+      const events = ["SNS long-form review campaign", "Orderly partner DEX usage review", "Builder onboarding content challenge"];
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      function renderCampaigns() { $("#campaignGrid").innerHTML = campaigns.map((campaign) => `<article class="campaign-card"><div><span class="status">${campaign.period}</span><h3>${campaign.dex}</h3><p class="muted">${campaign.title}</p><div class="meta-row"><span class="chip">${campaign.reward}</span><span class="chip">${campaign.tag}</span></div></div><a class="btn" href="${campaign.url}" target="_blank" rel="noreferrer">Open Campaign</a></article>`).join(""); }
+      function renderSpread() { $("#spreadTable").innerHTML = `<thead><tr><th>Token / Ticker</th><th>Orderly</th><th>Hyperliquid</th><th>Aster</th><th>Binance</th><th>Max Spread</th><th>Spread %</th></tr></thead><tbody>${spreads.map((row) => `<tr><td><div class="token-cell"><span class="ticker-badge">${row.ticker}</span><div><strong>${row.ticker}</strong><span class="token-name">${row.name}</span></div></div></td><td>${row.orderly}</td><td>${row.hyperliquid}</td><td>${row.aster}</td><td>${row.binance}</td><td><span class="status">${row.gap}</span></td><td><span class="status">${row.pct}</span></td></tr>`).join("")}</tbody>`; }
+      function renderEvents() { $("#eventSelect").innerHTML = events.map((event) => `<option>${event}</option>`).join(""); }
+      function setRoute(route) { $$(".page").forEach((page) => page.classList.toggle("active", page.id === route)); $$(".nav a").forEach((link) => link.classList.toggle("active", link.dataset.route === route)); }
+      window.addEventListener("hashchange", () => setRoute(location.hash.replace("#", "") || "dashboard"));
+      $("#submissionForm").addEventListener("submit", (event) => { event.preventDefault(); if (!$("#consent").checked) { alert("Consent is required."); return; } alert("Submission received."); event.target.reset(); });
+      renderCampaigns(); renderSpread(); renderEvents(); setRoute(location.hash.replace("#", "") || "dashboard");
+    </script>
+  </body>
+</html>
